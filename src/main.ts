@@ -3,6 +3,12 @@ import { ReportGenerator } from './utils/report-generator.js';
 import { RateLimiter } from './utils/rate-limiter.js';
 import { logger } from './utils/logger.js';
 
+
+import dotenv from "dotenv";
+
+// Load environment variables from .env
+dotenv.config();
+
 /**
  * CLI Entry Point for Multi-Agent Code Review System
  */
