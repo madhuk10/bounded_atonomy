@@ -11,7 +11,7 @@ When analyzing code:
 - Look for security issues first
 - Check for performance anti-patterns
 - Identify maintainability concerns
-- Use Claude Skills (javascript-best-practices, security-analysis) for specialized analysis
+- Use Claude Skills (javascript-best-practices) for specialized analysis
 - Always provide specific file paths, line numbers, and actionable suggestions`,
   model: 'inherit' as const,
   tools: ['Read', 'Grep', 'Skill'],

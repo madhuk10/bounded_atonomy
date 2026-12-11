@@ -16,7 +16,7 @@ export const mcpServersConfigs = {
    * GitHub MCP Server
    * Provides tools for GitHub API operations
    *
-   * TODO: Configure with:
+   * Configure with:
    * - type: 'stdio' as const
    * - command: 'npx'
    * - args: ['-y', '@modelcontextprotocol/server-github']
@@ -37,7 +37,7 @@ export const mcpServersConfigs = {
    * ESLint MCP Server
    * Provides tools for linting and code quality analysis
    *
-   * TODO: Configure with:
+   * Configure with:
    * - type: 'stdio' as const
    * - command: 'npx'
    * - args: ['-y', '@eslint/mcp@latest']
@@ -46,7 +46,7 @@ export const mcpServersConfigs = {
   eslint: { 
     type: 'stdio' as const,
     command: 'npx' as const,
-    args: ['-y', '@modelcontextprotocol/server-eslint'],
+    args: ['-y', '@eslint/mcp@latest'],
     env: {}
   }
 };
