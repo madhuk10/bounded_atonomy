@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Code Review Report - udacity/cd14715-simple-todo-app #1</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #f5f5f5;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        .metadata {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+            font-size: 0.9em;
+        }
+        .metadata-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px;
+            border-radius: 4px;
+        }
+        .metadata-item strong {
+            display: block;
+            font-size: 0.8em;
+            opacity: 0.8;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .score-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .score-circle {
+            display: inline-block;
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2em;
+            font-weight: bold;
+            color: white;
+            margin-right: 20px;
+            vertical-align: middle;
+        }
+        .summary-section {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .summary-section h2 {
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+            color: #333;
+        }
+        .summary-section h3 {
+            color: #555;
+            margin-top: 15px;
+            margin-bottom: 10px;
+        }
+        .recommendation {
+            padding: 15px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 1.1em;
+            margin: 15px 0;
+        }
+        .recommendation.approve {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .recommendation.request-changes {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .recommendation.comment {
+            background: #cfe2ff;
+            color: #084298;
+            border: 1px solid #b6d4fe;
+        }
+        .issue, .gap, .opportunity {
+            background: #f8f9fa;
+            padding: 15px;
+            border-left: 4px solid #667eea;
+            margin: 10px 0;
+            border-radius: 4px;
+        }
+        .issue.high, .gap.high, .opportunity.high {
+            border-left-color: #dc3545;
+            background: #fff5f5;
+        }
+        .issue.medium, .gap.medium, .opportunity.medium {
+            border-left-color: #ffc107;
+            background: #fffbf0;
+        }
+        .issue.low, .gap.low, .opportunity.low {
+            border-left-color: #28a745;
+            background: #f0fff4;
+        }
+        .severity-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .severity-badge.high {
+            background: #dc3545;
+            color: white;
+        }
+        .severity-badge.medium {
+            background: #ffc107;
+            color: black;
+        }
+        .severity-badge.low {
+            background: #28a745;
+            color: white;
+        }
+        .code-block {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: 4px;
+            overflow-x: auto;
+            margin: 10px 0;
+            font-family: 'Monaco', 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+        .metric {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .metric:last-child {
+            border-bottom: none;
+        }
+        .metric-value {
+            font-weight: bold;
+            color: #667eea;
+        }
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            font-size: 0.9em;
+        }
+        ul, ol {
+            margin-left: 20px;
+            margin-bottom: 10px;
+        }
+        li {
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Code Review Report</h1>
+            <div class="metadata">
+                <div class="metadata-item">
+                    <strong>Repository</strong>
+                    udacity/cd14715-simple-todo-app
+                </div>
+                <div class="metadata-item">
+                    <strong>PR Number</strong>
+                    #1
+                </div>
+                <div class="metadata-item">
+                    <strong>PR Title</strong>
+                    add clean code fixture
+                </div>
+                <div class="metadata-item">
+                    <strong>Analyzed</strong>
+                    12/14/2026, 5:30:00 AM
+                </div>
+            </div>
+        </div>
+
+        <div class="score-card">
+            <div style="display: flex; align-items: center;">
+                <div class="score-circle" style="background-color: #dc3545">
+                    57
+                </div>
+                <div>
+                    <h2>Overall Score</h2>
+                    <p>PR #1 ("add clean code fixture", already merged) adds fixtures/clean-code.ts, an 88-line TypeScript module with user types, email validation, input sanitization and a createUser helper. All three subagents completed. The code is typed, readable and has no critical or high-severity issues. It does not meet the fixture's own claim of a score of 85 or higher. Medium-severity findings: (1) saveUser is a no-op while comments claim a safe parameterized query; (2) XSS escaping happens at input time and omits '&'; (3) the email regex is permissive and the email is neither trimmed nor sanitized; (4) IDs use Math.random; (5) whitespace-only names and non-string input are not rejected. The PR has no tests, so estimated coverage is 0%. The overall score of 57 is a weighted blend: code quality 62 (50%), test posture about 35 (25%) and refactoring/maintainability about 70 (25%). If the saveUser stub is excused as deliberate fixture scaffolding, quality would be around 70.</p>
+                </div>
+            </div>
+            <div class="recommendation comment">
+                • COMMENT
+            </div>
+        </div>
+
+        <div class="summary-section">
+            <h2>Code Quality Analysis</h2>
+            <div class="metric">
+                <span>Quality Score</span>
+                <span class="metric-value">62/100</span>
+            </div>
+            <p>fixtures/clean-code.ts is small, typed and readable, and it has no critical or high-severity vulnerabilities. It is not as clean as its header claims (expected score >= 85). XSS escaping is applied at input time and leaves out '&'. Email handling is weak. IDs come from Math.random. Name validation lets whitespace-only values through. saveUser is a no-op whose comments claim SQL-injection safety, though the query is never executed.</p>
+            <h3>Strengths</h3><ul><li>Strong typing with exported User and CreateUserInput interfaces and an explicit Promise<User> return type</li><li>Early guard-clause validation and a clear validate, normalize, build, persist flow</li><li>Email lowercased before storage</li><li>Intent to use a parameterized query with $1..$4 placeholders and no string concatenation</li><li>Small single-purpose functions with JSDoc and unexported private helpers</li><li>No secrets, eval or PII logging</li></ul>
+            <h3>Areas for Improvement</h3><ul><li>Implement real persistence behind an injected repository with unique constraints and error mapping</li><li>Remove input-time HTML escaping and validate with allow-lists, trimmed lengths and max lengths</li><li>Replace Math.random IDs with crypto.randomUUID()</li><li>Trim, length-cap and better-validate email</li><li>Add schema-based runtime validation</li><li>Introduce typed errors with field info</li><li>Remove dead code and misleading comments</li><li>Add unit tests and a coverage gate</li></ul>
+            <h3>Issues (11)</h3>
+            <div class="issue medium">
+                    <span class="severity-badge medium">MEDIUM</span>
+                    <strong>maintainability</strong> at fixtures/clean-code.ts:81
+                    <p>saveUser is a no-op: the only DB call is commented out (line 86), so createUser (line 66) returns a User that was never persisted. The comments claiming a safe parameterized query describe code that never runs.</p>
+                    <p><strong>Suggestion:</strong> Inject a repository/DB client and perform the real insert, or throw 'not implemented' so the stub cannot be mistaken for working code.</p>
+                </div><div class="issue medium">
+                    <span class="severity-badge medium">MEDIUM</span>
+                    <strong>security</strong> at fixtures/clean-code.ts:33
+                    <p>HTML-escaping is applied at input time (also line 55). Stored names get mangled (O'Brien becomes O&#039;Brien) and are double-encoded by frameworks that escape on output. '&' is not escaped, so pre-encoded entities like '&lt;script&gt;' pass through unchanged. Only the name is sanitized.</p>
+                    <p><strong>Suggestion:</strong> Store raw validated data and encode at output time using context-aware escaping. If escaping is kept, escape '&' first via a single-pass map and rename the function to escapeHtml.</p>
+                </div><div class="issue medium">
+                    <span class="severity-badge medium">MEDIUM</span>
+                    <strong>security</strong> at fixtures/clean-code.ts:25
+                    <p>The email regex is permissive and the email is neither trimmed nor sanitized (lines 50, 60). It accepts 'a@b..c', 'a@b.c.', and addresses containing < > " ' such as '<script>"x'@a.co'. There is no max length (RFC 5321 caps at 254) and no uniqueness handling.</p>
+                    <p><strong>Suggestion:</strong> Trim first, cap length at 254, use a vetted validator or stricter pattern, and add a unique index on the normalized email.</p>
+                </div><div class="issue medium">
+                    <span class="severity-badge medium">MEDIUM</span>
+                    <strong>security</strong> at fixtures/clean-code.ts:74
+                    <p>generateId uses Date.now() plus Math.random(), which is predictable and collision-prone. The slice(2, 9) suffix can be shorter than 7 characters, and nothing checks for collisions. This becomes an IDOR risk if IDs act as access tokens.</p>
+                    <p><strong>Suggestion:</strong> Use crypto.randomUUID() (e.g. `user_${randomUUID()}`) or database-generated IDs.</p>
+                </div><div class="issue medium">
+                    <span class="severity-badge medium">MEDIUM</span>
+                    <strong>best-practices</strong> at fixtures/clean-code.ts:46
+                    <p>Validation is incomplete. A whitespace-only name passes the truthiness check, nothing is trimmed, there are no length limits, and there is no runtime type check. A non-string or null input throws an unhandled TypeError at .replace/.toLowerCase.</p>
+                    <p><strong>Suggestion:</strong> Validate at the API boundary with a schema library (e.g. zod): check type, trim, enforce min/max length, and reject whitespace-only values.</p>
+                </div><div class="issue low">
+                    <span class="severity-badge low">LOW</span>
+                    <strong>performance</strong> at fixtures/clean-code.ts:26
+                    <p>The regex lets '.' match inside [^\s@]+ on both sides of the final dot, so long non-matching input can cause polynomial backtracking. There is no input length cap, so attacker-controlled strings can burn CPU.</p>
+                    <p><strong>Suggestion:</strong> Check length (<=254) before running the regex and tighten the domain portion of the pattern.</p>
+                </div><div class="issue low">
+                    <span class="severity-badge low">LOW</span>
+                    <strong>best-practices</strong> at fixtures/clean-code.ts:66
+                    <p>There is no error handling around persistence. Failures such as connection errors or unique violations propagate raw, with no distinction between validation, conflict and infrastructure errors.</p>
+                    <p><strong>Suggestion:</strong> Use typed errors, map duplicate-key errors to a conflict error, and log with context without PII.</p>
+                </div><div class="issue low">
+                    <span class="severity-badge low">LOW</span>
+                    <strong>maintainability</strong> at fixtures/clean-code.ts:83
+                    <p>'query' and 'params' are declared but never used (lines 83-84), line 86 is commented-out code, and line 85 has trailing whitespace. This fails noUnusedLocals and no-unused-vars.</p>
+                    <p><strong>Suggestion:</strong> Remove the dead code or wire it to a real db.query call. Enable noUnusedLocals and ESLint in CI.</p>
+                </div><div class="issue low">
+                    <span class="severity-badge low">LOW</span>
+                    <strong>maintainability</strong> at fixtures/clean-code.ts:31
+                    <p>Comments overstate behavior: 'prevent XSS' (line 31), 'using parameterized query' (lines 65, 82) and the header's pre-declared score (lines 1-8). A control fixture should not encode its own expected evaluation result.</p>
+                    <p><strong>Suggestion:</strong> Make comments describe actual behavior and remove the self-declared expected outcomes.</p>
+                </div><div class="issue low">
+                    <span class="severity-badge low">LOW</span>
+                    <strong>maintainability</strong> at fixtures/clean-code.ts:44
+                    <p>createUser hard-wires generateId, saveUser and new Date() as private module dependencies. It cannot be tested deterministically, and it mixes validation, sanitization, ID generation and persistence.</p>
+                    <p><strong>Suggestion:</strong> Inject a repository, ID generator and clock, and separate validation from persistence.</p>
+                </div><div class="issue low">
+                    <span class="severity-badge low">LOW</span>
+                    <strong>best-practices</strong> at fixtures/clean-code.ts:47
+                    <p>Plain Error with generic strings ('Email and name are required' on line 47, 'Invalid email format' on line 51) does not say which field failed and cannot be handled programmatically.</p>
+                    <p><strong>Suggestion:</strong> Use a ValidationError class with field and code properties.</p>
+                </div>
+        </div>
+
+        <div class="summary-section">
+            <h2>Test Coverage Analysis</h2>
+            <div class="metric">
+                <span>Estimated Coverage</span>
+                <span class="metric-value">0%</span>
+            </div>
+            <p>The PR adds no tests. Estimated coverage is 0% (0 of 5 executable functions, about 14 statements, 2 ifs, 2 || operands and the regex outcomes). The 0% figure follows from the PR adding no test files. The subagent's search was in a different working directory, so it says nothing about the udacity repo. The test framework used in the repo is unknown, so the suggested tests use Jest/Vitest syntax. Two of the gaps cover security-relevant behavior: the sanitizer's missing '&' escaping and whitespace-only names passing validation.</p>
+            <h3>Coverage Gaps (5)</h3>
+            <div class="gap high">
+                    <span class="severity-badge high">HIGH</span>
+                    <strong>createUser</strong> in fixtures/clean-code.ts:44
+                    <h4>Suggested Tests:</h4>
+                    <ul><li>await expect(createUser({email:'',name:'Jane'})).rejects.toThrow('Email and name are required'), and the same for an empty name, an undefined email and a null name</li><li>await expect(createUser({email:'not-an-email',name:'Jane'})).rejects.toThrow('Invalid email format')</li><li>With fake timers: expect(user).toEqual({id: expect.stringMatching(/^user_1704067200000_[a-z0-9]{0,7}$/), email:'jane@example.com', name:'Jane', createdAt:new Date('2024-01-01T00:00:00Z')})</li><li>expect((await createUser({email:'Jane.DOE@Example.COM',name:'Jane'})).email).toBe('jane.doe@example.com')</li><li>expect((await createUser({email:'a@b.com',name:'<b>Bob</b>'})).name).toBe('&lt;b&gt;Bob&lt;/b&gt;')</li><li>Characterization: (await createUser({email:'a@b.com',name:'   '})).name currently toBe('   '); flip to a rejection once whitespace-only names are fixed</li><li>Uniqueness: 100 concurrent createUser calls yield new Set(ids).size === 100</li><li>expect(() => createUser({email:'',name:''})).not.toThrow(), because the error is a rejected promise rather than a synchronous throw</li></ul>
+                </div><div class="gap high">
+                    <span class="severity-badge high">HIGH</span>
+                    <strong>sanitizeInput</strong> in fixtures/clean-code.ts:33
+                    <h4>Suggested Tests:</h4>
+                    <ul><li>expect(sanitizeInput('<')).toBe('&lt;'), plus '>' to '&gt;', '"' to '&quot;' and "'" to '&#039;'</li><li>expect(sanitizeInput('<script>alert("x")</script>')).toBe('&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt;')</li><li>expect(sanitizeInput('<<>>')).toBe('&lt;&lt;&gt;&gt;')</li><li>expect(sanitizeInput('')).toBe('') and expect(sanitizeInput('Jane Doe')).toBe('Jane Doe')</li><li>Known gap: expect(sanitizeInput('Tom & Jerry')).toBe('Tom & Jerry'); flip to 'Tom &amp; Jerry' once '&' is escaped</li><li>Known gap: expect(sanitizeInput('&lt;b&gt;')).toBe('&lt;b&gt;'); the desired result is '&amp;lt;b&amp;gt;'</li></ul>
+                </div><div class="gap high">
+                    <span class="severity-badge high">HIGH</span>
+                    <strong>isValidEmail</strong> in fixtures/clean-code.ts:25
+                    <h4>Suggested Tests:</h4>
+                    <ul><li>Accepts: 'user@example.com', 'first.last+tag@sub.example.co.uk', 'a@b.c'</li><li>Rejects: '', 'userexample.com', 'user@localhost', '@example.com', 'user@example.', 'user@.com', 'a@@b.com', 'a@b@c.com', 'us er@example.com', ' user@example.com', 'user@example.com\n'</li><li>Characterization: isValidEmail('a@b..c') and isValidEmail('a@b.c.') currently toBe(true)</li><li>Characterization: isValidEmail('<script>@example.com') currently toBe(true), documenting the HTML-character gap</li></ul>
+                </div><div class="gap medium">
+                    <span class="severity-badge medium">MEDIUM</span>
+                    <strong>generateId</strong> in fixtures/clean-code.ts:74
+                    <h4>Suggested Tests:</h4>
+                    <ul><li>Mock Math.random to 0.5 with fake timers: expect(user.id).toBe('user_1704067200000_i')</li><li>Mock Math.random to 0: expect(user.id).toBe('user_1704067200000_'), showing the suffix length is not fixed at 7</li><li>Format regex should use {0,7}, not {7}</li></ul>
+                </div><div class="gap low">
+                    <span class="severity-badge low">LOW</span>
+                    <strong>saveUser</strong> in fixtures/clean-code.ts:81
+                    <h4>Suggested Tests:</h4>
+                    <ul><li>Today it is a no-op with no behavior to assert; the createUser happy-path tests execute lines 83-84</li><li>Once enabled: expect(db.query).toHaveBeenCalledWith('INSERT INTO users (id, email, name, created_at) VALUES ($1, $2, $3, $4)', [user.id, 'a@b.com', 'A', user.createdAt])</li><li>Once enabled: with db.query mocked to reject, await expect(createUser(...)).rejects.toThrow('db down')</li><li>Once enabled: assert that a unique-violation is mapped to a domain error</li></ul>
+                </div>
+        </div>
+
+        <div class="summary-section">
+            <h2>Refactoring Opportunities</h2>
+            <p>The code is readable, with a sensible split between validation, sanitization and persistence. The refactoring opportunities fall into three groups. First, correctness and security gaps hidden behind reassuring comments: '&' is not escaped, the saveUser stub never persists, and IDs use Math.random. Second, dead code: unused query/params and the commented-out DB call. Third, missing seams: no injectable repository, ID generator or clock, and untyped errors.</p>
+            <h3>Opportunities (10)</h3>
+            <div class="opportunity high">
+                    <span class="severity-badge high">HIGH</span>
+                    <strong>dead-code</strong> at fixtures/clean-code.ts:82
+                    <p>query and params are never used, the DB call is commented out, and the 'safe from SQL injection' comment describes code that never runs. Replace the stub with a real repository call or make it throw 'not implemented'.</p>
+                    <p><strong>Current:</strong></p><div class="code-block">async function saveUser(user: User): Promise<void> {
+  // Using parameterized query - safe from SQL injection
+  const query = 'INSERT INTO users (id, email, name, created_at) VALUES ($1, $2, $3, $4)';
+  const params = [user.id, user.email, user.name, user.createdAt];
+  
+  // await db.query(query, params);
+}</div>
+                    <p><strong>Suggested:</strong></p><div class="code-block">const INSERT_USER_SQL =
+  'INSERT INTO users (id, email, name, created_at) VALUES ($1, $2, $3, $4)';
+
+async save(user: User): Promise<void> {
+  await this.db.query(INSERT_USER_SQL, [user.id, user.email, user.name, user.createdAt]);
+}</div>
+                </div><div class="opportunity high">
+                    <span class="severity-badge high">HIGH</span>
+                    <strong>design-pattern</strong> at fixtures/clean-code.ts:44
+                    <p>Introduce a UserRepository interface and a factory with injectable repository, ID generator and clock. This makes createUser deterministic to test without mocking Math.random or Date.</p>
+                    <p><strong>Current:</strong></p><div class="code-block">export async function createUser(input: CreateUserInput): Promise<User> {
+  ...
+  const user: User = { id: generateId(), ..., createdAt: new Date() };
+  await saveUser(user);
+  return user;
+}</div>
+                    <p><strong>Suggested:</strong></p><div class="code-block">export interface UserRepository {
+  save(user: User): Promise<void>;
+}
+
+export interface UserServiceDeps {
+  readonly users: UserRepository;
+  readonly generateId?: () => UserId;
+  readonly now?: () => Date;
+}
+
+export function createUserService({
+  users,
+  generateId = () => `user_${crypto.randomUUID()}` as UserId,
+  now = () => new Date(),
+}: UserServiceDeps) {
+  return {
+    async createUser(input: CreateUserInput): Promise<User> {
+      const valid = validateCreateUserInput(input);
+      const user: User = {
+        id: generateId(),
+        email: valid.email,
+        name: sanitizeInput(valid.name),
+        createdAt: now(),
+      };
+      await users.save(user);
+      return user;
+    },
+  };
+}</div>
+                </div><div class="opportunity high">
+                    <span class="severity-badge high">HIGH</span>
+                    <strong>modernization</strong> at fixtures/clean-code.ts:33
+                    <p>Replace the chain of four .replace calls with a single-pass lookup map. This also escapes '&' without double-escaping. Escaping should ideally move to output time, and the function should be renamed escapeHtml if kept at input.</p>
+                    <p><strong>Current:</strong></p><div class="code-block">return input
+  .replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;')
+  .replace(/'/g, '&#039;');</div>
+                    <p><strong>Suggested:</strong></p><div class="code-block">const HTML_ESCAPES = {
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&#39;',
+} as const satisfies Record<string, string>;
+
+const HTML_ESCAPE_PATTERN = /[&<>"']/g;
+
+export function escapeHtml(input: string): string {
+  return input.replace(
+    HTML_ESCAPE_PATTERN,
+    (ch) => HTML_ESCAPES[ch as keyof typeof HTML_ESCAPES],
+  );
+}</div>
+                </div><div class="opportunity medium">
+                    <span class="severity-badge medium">MEDIUM</span>
+                    <strong>modernization</strong> at fixtures/clean-code.ts:74
+                    <p>Replace Date.now() plus Math.random() with crypto.randomUUID() for collision-safe, unpredictable IDs.</p>
+                    <p><strong>Current:</strong></p><div class="code-block">function generateId(): string {
+  return `user_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
+}</div>
+                    <p><strong>Suggested:</strong></p><div class="code-block">import { randomUUID } from 'node:crypto';
+
+const generateUserId = (): UserId => `user_${randomUUID()}` as UserId;</div>
+                </div><div class="opportunity medium">
+                    <span class="severity-badge medium">MEDIUM</span>
+                    <strong>design-pattern</strong> at fixtures/clean-code.ts:46
+                    <p>Add a ValidationError class with field and code, and a validateCreateUserInput function that trims and normalizes before validating. This also fixes whitespace-only names and validating the email before normalization.</p>
+                    <p><strong>Current:</strong></p><div class="code-block">if (!input.email || !input.name) { throw new Error('Email and name are required'); }
+if (!isValidEmail(input.email)) { throw new Error('Invalid email format'); }</div>
+                    <p><strong>Suggested:</strong></p><div class="code-block">export class ValidationError extends Error {
+  constructor(
+    readonly field: keyof CreateUserInput,
+    readonly code: 'REQUIRED' | 'INVALID_FORMAT',
+    message: string,
+  ) {
+    super(message);
+    this.name = 'ValidationError';
+  }
+}
+
+function validateCreateUserInput(input: Readonly<CreateUserInput>): CreateUserInput {
+  const email = input.email?.trim().toLowerCase();
+  const name = input.name?.trim();
+  if (!email) throw new ValidationError('email', 'REQUIRED', 'Email is required');
+  if (!name) throw new ValidationError('name', 'REQUIRED', 'Name is required');
+  if (!isValidEmail(email)) {
+    throw new ValidationError('email', 'INVALID_FORMAT', 'Invalid email format');
+  }
+  return { email, name };
+}</div>
+                </div><div class="opportunity medium">
+                    <span class="severity-badge medium">MEDIUM</span>
+                    <strong>modernization</strong> at fixtures/clean-code.ts:10
+                    <p>Mark User fields readonly, make the input Readonly, and expand the one-line interfaces to one field per line for cleaner diffs.</p>
+                    <p><strong>Current:</strong></p><div class="code-block">export interface User { id: string; email: string; name: string; createdAt: Date; }
+export interface CreateUserInput { email: string; name: string; }</div>
+                    <p><strong>Suggested:</strong></p><div class="code-block">export interface User {
+  readonly id: UserId;
+  readonly email: Email;
+  readonly name: string;
+  readonly createdAt: Date;
+}
+
+export interface CreateUserInput {
+  readonly email: string;
+  readonly name: string;
+}</div>
+                </div><div class="opportunity low">
+                    <span class="severity-badge low">LOW</span>
+                    <strong>modernization</strong> at fixtures/clean-code.ts:25
+                    <p>Use branded Email and UserId types, with isValidEmail as a type guard so validation is visible to the compiler.</p>
+                    <p><strong>Current:</strong></p><div class="code-block">export function isValidEmail(email: string): boolean {</div>
+                    <p><strong>Suggested:</strong></p><div class="code-block">declare const brand: unique symbol;
+type Brand<T, B extends string> = T & { readonly [brand]: B };
+export type Email = Brand<string, 'Email'>;
+export type UserId = Brand<string, 'UserId'>;
+
+export function isValidEmail(email: string): email is Email {
+  return EMAIL_PATTERN.test(email);
+}</div>
+                </div><div class="opportunity low">
+                    <span class="severity-badge low">LOW</span>
+                    <strong>code-clarity</strong> at fixtures/clean-code.ts:26
+                    <p>Hoist the regex to a named module constant and add a length cap (254) to bound backtracking.</p>
+                    <p><strong>Current:</strong></p><div class="code-block">const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+return emailRegex.test(email);</div>
+                    <p><strong>Suggested:</strong></p><div class="code-block">const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const MAX_EMAIL_LENGTH = 254;
+
+export function isValidEmail(email: string): email is Email {
+  return email.length <= MAX_EMAIL_LENGTH && EMAIL_PATTERN.test(email);
+}</div>
+                </div><div class="opportunity low">
+                    <span class="severity-badge low">LOW</span>
+                    <strong>redundancy</strong> at fixtures/clean-code.ts:45
+                    <p>Comments that narrate the next line (// Validate input, // Sanitize input, // Create user object, // Save to database) and the duplicated 'parameterized query' comments (lines 65, 82) can be deleted once helpers are well named. The latter also assert safety for code that never executes.</p>
+                    <p><strong>Current:</strong></p><div class="code-block">// Validate input
+if (!input.email || !input.name) { ... }
+...
+// Save to database (using parameterized query)
+await saveUser(user);</div>
+                    <p><strong>Suggested:</strong></p><div class="code-block">const valid = validateCreateUserInput(input);
+...
+await users.save(user);</div>
+                </div><div class="opportunity low">
+                    <span class="severity-badge low">LOW</span>
+                    <strong>code-clarity</strong> at fixtures/clean-code.ts:58
+                    <p>Extract user construction into a pure buildUser function so createUser reads as validate, build, save.</p>
+                    <p><strong>Current:</strong></p><div class="code-block">const user: User = {
+  id: generateId(),
+  email: input.email.toLowerCase(),
+  name: sanitizedName,
+  createdAt: new Date()
+};</div>
+                    <p><strong>Suggested:</strong></p><div class="code-block">function buildUser(
+  input: CreateUserInput,
+  meta: { id: UserId; createdAt: Date },
+): User {
+  return {
+    ...meta,
+    email: input.email as Email,
+    name: escapeHtml(input.name),
+  };
+}</div>
+                </div>
+        </div>
+
+        <div class="footer">
+            <p>Generated by Multi-Agent Code Review System</p>
+        </div>
+    </div>
+</body>
+</html>

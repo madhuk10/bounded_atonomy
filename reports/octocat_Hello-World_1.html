@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Code Review Report - octocat/Hello-World #1</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #f5f5f5;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        .metadata {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+            font-size: 0.9em;
+        }
+        .metadata-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px;
+            border-radius: 4px;
+        }
+        .metadata-item strong {
+            display: block;
+            font-size: 0.8em;
+            opacity: 0.8;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .score-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .score-circle {
+            display: inline-block;
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2em;
+            font-weight: bold;
+            color: white;
+            margin-right: 20px;
+            vertical-align: middle;
+        }
+        .summary-section {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .summary-section h2 {
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+            color: #333;
+        }
+        .summary-section h3 {
+            color: #555;
+            margin-top: 15px;
+            margin-bottom: 10px;
+        }
+        .recommendation {
+            padding: 15px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 1.1em;
+            margin: 15px 0;
+        }
+        .recommendation.approve {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .recommendation.request-changes {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .recommendation.comment {
+            background: #cfe2ff;
+            color: #084298;
+            border: 1px solid #b6d4fe;
+        }
+        .issue, .gap, .opportunity {
+            background: #f8f9fa;
+            padding: 15px;
+            border-left: 4px solid #667eea;
+            margin: 10px 0;
+            border-radius: 4px;
+        }
+        .issue.high, .gap.high, .opportunity.high {
+            border-left-color: #dc3545;
+            background: #fff5f5;
+        }
+        .issue.medium, .gap.medium, .opportunity.medium {
+            border-left-color: #ffc107;
+            background: #fffbf0;
+        }
+        .issue.low, .gap.low, .opportunity.low {
+            border-left-color: #28a745;
+            background: #f0fff4;
+        }
+        .severity-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .severity-badge.high {
+            background: #dc3545;
+            color: white;
+        }
+        .severity-badge.medium {
+            background: #ffc107;
+            color: black;
+        }
+        .severity-badge.low {
+            background: #28a745;
+            color: white;
+        }
+        .code-block {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: 4px;
+            overflow-x: auto;
+            margin: 10px 0;
+            font-family: 'Monaco', 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+        .metric {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .metric:last-child {
+            border-bottom: none;
+        }
+        .metric-value {
+            font-weight: bold;
+            color: #667eea;
+        }
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            font-size: 0.9em;
+        }
+        ul, ol {
+            margin-left: 20px;
+            margin-bottom: 10px;
+        }
+        li {
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Code Review Report</h1>
+            <div class="metadata">
+                <div class="metadata-item">
+                    <strong>Repository</strong>
+                    octocat/Hello-World
+                </div>
+                <div class="metadata-item">
+                    <strong>PR Number</strong>
+                    #1
+                </div>
+                <div class="metadata-item">
+                    <strong>PR Title</strong>
+                    Edited README via GitHub
+                </div>
+                <div class="metadata-item">
+                    <strong>Analyzed</strong>
+                    12/14/2026, 5:30:00 AM
+                </div>
+            </div>
+        </div>
+
+        <div class="score-card">
+            <div style="display: flex; align-items: center;">
+                <div class="score-circle" style="background-color: #dc3545">
+                    40
+                </div>
+                <div>
+                    <h2>Overall Score</h2>
+                    <p>PR #1 (unoju:patch-1 -> octocat:master, closed without merging) changes one file, README, with +6/-1 lines. It adds a Git quick-start, but the pasted text lost its formatting. On lines 2-4 each command runs straight into its description (for example `mkdir ~/Hello-WorldCreates a directory...` and `git initSets up...`). Copying them into a shell creates stray directories or fails. Command output is mixed in with the commands, the `touch README` step is circular, there is no trailing newline, and the file is plain text rather than Markdown. There is no executable code, so unit-test coverage doesn't apply. The security impact is low and limited to copy-paste side effects, and there are no performance concerns. All three analyzers found the same main problem, the malformed lines 2-4. Request changes. The author should redo the section as a `README.md` "Getting started" block with fenced code blocks, or drop it.</p>
+                </div>
+            </div>
+            <div class="recommendation request-changes">
+                ⚠ REQUEST CHANGES
+            </div>
+        </div>
+
+        <div class="summary-section">
+            <h2>Code Quality Analysis</h2>
+            <div class="metric">
+                <span>Quality Score</span>
+                <span class="metric-value">35/100</span>
+            </div>
+            <p>The change adds only documentation text, with no secrets, links, scripts or performance impact. Its real problems are malformed command lines (lines 2-4) that misbehave when pasted into a shell, tutorial content that is off-topic for a project README, and a file with no Markdown structure and no trailing newline.</p>
+            <h3>Strengths</h3><ul><li>Small, single-file change with no executable code, so repository risk is low</li><li>No secrets, credentials, URLs or embedded scripts</li><li>The intent of helping new users get started with Git is reasonable</li></ul>
+            <h3>Areas for Improvement</h3><ul><li>Separate every command from its description and use fenced code blocks</li><li>Remove the circular 'touch README' step</li><li>End the file with a trailing newline</li></ul>
+            <h3>Issues (1)</h3>
+            <div class="issue medium">
+                    <span class="severity-badge medium">MEDIUM</span>
+                    <strong>security</strong> at README:2
+                    <p>The command and its description are joined with no separator. Pasted into a shell, it creates stray directories.</p>
+                    <p><strong>Suggestion:</strong> Put the command alone in a fenced code block.</p>
+                </div>
+        </div>
+
+        <div class="summary-section">
+            <h2>Test Coverage Analysis</h2>
+            <div class="metric">
+                <span>Estimated Coverage</span>
+                <span class="metric-value">0%</span>
+            </div>
+            <p>The PR changes only README, a plain-text file with no functions, methods, branches or executable code, so code coverage is not applicable and the PR neither raises nor lowers project coverage. The gaps below are documentation checks, not unit tests. No doc linting or command validation appears to be in place; the repository's CI configuration was not inspected.</p>
+            <h3>Coverage Gaps (4)</h3>
+            <div class="gap medium">
+                    <span class="severity-badge medium">MEDIUM</span>
+                    <strong>Documentation check: command/description separation</strong> in README:2
+                    <h4>Suggested Tests:</h4>
+                    <ul><li>For each line starting with '$ ', assert it matches ^\$ (mkdir|cd|git init|touch)( [^\s]+)?$ with no trailing prose (lines 2-4 currently fail)</li><li>Split each '$ ' command with shlex.split and assert the argument counts: mkdir=1, cd=1, git init=0, touch=1</li><li>Run `git init` in a temp directory after stripping the prose and assert exit code 0</li></ul>
+                </div><div class="gap low">
+                    <span class="severity-badge low">LOW</span>
+                    <strong>Documentation check: file hygiene</strong> in README:6
+                    <h4>Suggested Tests:</h4>
+                    <ul><li>Assert the file's last byte is '\n' (currently fails)</li><li>Assert no trailing whitespace on any line</li><li>Assert consistent LF line endings</li></ul>
+                </div><div class="gap low">
+                    <span class="severity-badge low">LOW</span>
+                    <strong>Documentation check: output vs. command distinction</strong> in README:5
+                    <h4>Suggested Tests:</h4>
+                    <ul><li>Assert every non-empty line after the first is a '$ ' command, a '#' comment, or inside a fenced code block (line 5 currently fails)</li><li>Assert no placeholder paths such as 'your_user_directory' appear outside a marked example</li></ul>
+                </div><div class="gap low">
+                    <span class="severity-badge low">LOW</span>
+                    <strong>Documentation check: markdown lint</strong> in README:1
+                    <h4>Suggested Tests:</h4>
+                    <ul><li>Run markdownlint on the content as README.md and expect clean output for MD046, MD040 and MD047</li></ul>
+                </div>
+        </div>
+
+        <div class="summary-section">
+            <h2>Refactoring Opportunities</h2>
+            <p>The patch adds a Git quick-start to a one-line README, but the lines are malformed: commands and descriptions are glued together, output is mixed with input, and the last step is circular. Separating commands from prose is the most important fix. Moving to README.md with fenced code blocks solves most of the remaining clarity problems.</p>
+            <h3>Opportunities (8)</h3>
+            <div class="opportunity high">
+                    <span class="severity-badge high">HIGH</span>
+                    <strong>code-clarity</strong> at README:2
+                    <p>Commands and descriptions are concatenated on lines 2-4 with no separator, so the commands break when copied. Separate commands from prose.</p>
+                    <p><strong>Current:</strong></p><div class="code-block">$ mkdir ~/Hello-WorldCreates a directory for your project called "Hello-World" in your user directory
+$ cd ~/Hello-WorldChanges the current working directory to your newly created directory
+$ git initSets up the necessary Git files</div>
+                    <p><strong>Suggested:</strong></p><div class="code-block">Create a directory for your project called "Hello-World" in your user directory:
+
+    mkdir ~/Hello-World
+
+Change the current working directory to the new directory:
+
+    cd ~/Hello-World
+
+Set up the necessary Git files:
+
+    git init</div>
+                </div><div class="opportunity medium">
+                    <span class="severity-badge medium">MEDIUM</span>
+                    <strong>code-clarity</strong> at README:5
+                    <p>The output line is indistinguishable from input and has a macOS-specific placeholder path. Label it as sample output with a generic path, or remove it.</p>
+                    <p><strong>Current:</strong></p><div class="code-block">Initialized empty Git repository in /Users/your_user_directory/Hello-World/.git/</div>
+                    <p><strong>Suggested:</strong></p><div class="code-block">Expected output (path will vary):
+
+    Initialized empty Git repository in /path/to/Hello-World/.git/</div>
+                </div><div class="opportunity medium">
+                    <span class="severity-badge medium">MEDIUM</span>
+                    <strong>redundancy</strong> at README:6
+                    <p>`touch README` is the only step with no description, and it asks the reader to create the file being edited, so it is circular. Remove it, or explain it and match the file name.</p>
+                    <p><strong>Current:</strong></p><div class="code-block">$ touch README</div>
+                    <p><strong>Suggested:</strong></p><div class="code-block">Create the README file:
+
+    touch README.md</div>
+                </div><div class="opportunity medium">
+                    <span class="severity-badge medium">MEDIUM</span>
+                    <strong>modernization</strong> at README:1
+                    <p>The plain-text README renders unformatted on GitHub. Use README.md with headings and fenced sh code blocks.</p>
+                    <p><strong>Current:</strong></p><div class="code-block">Hello World!
+$ mkdir ~/Hello-World...
+$ cd ~/Hello-World...
+$ git init...
+Initialized empty Git repository in /Users/your_user_directory/Hello-World/.git/
+$ touch README</div>
+                    <p><strong>Suggested:</strong></p><div class="code-block"># Hello World!
+
+## Getting started
+
+1. Create a directory for your project in your home directory:
+
+   ```sh
+   mkdir ~/Hello-World
+   ```
+
+2. Change into the new directory:
+
+   ```sh
+   cd ~/Hello-World
+   ```
+
+3. Initialize a Git repository:
+
+   ```sh
+   git init
+   ```</div>
+                </div><div class="opportunity medium">
+                    <span class="severity-badge medium">MEDIUM</span>
+                    <strong>redundancy</strong> at README:2
+                    <p>Lines 2-6 are generic Git setup boilerplate that says nothing about the project. Replace them with a project description and a link to the docs, or label them clearly as a Getting started section.</p>
+                    <p><strong>Current:</strong></p><div class="code-block">$ mkdir ~/Hello-World...
+$ cd ~/Hello-World...
+$ git init...
+Initialized empty Git repository ...
+$ touch README</div>
+                    <p><strong>Suggested:</strong></p><div class="code-block"># Hello World!
+
+A minimal example repository.
+
+For Git setup instructions, see https://docs.github.com/en/get-started/quickstart/set-up-git</div>
+                </div><div class="opportunity low">
+                    <span class="severity-badge low">LOW</span>
+                    <strong>code-clarity</strong> at README:2
+                    <p>The literal `$ ` prompt prefix gets copied with the command and fails in most shells. A fenced sh block makes it unnecessary.</p>
+                    <p><strong>Current:</strong></p><div class="code-block">$ cd ~/Hello-World</div>
+                    <p><strong>Suggested:</strong></p><div class="code-block">cd ~/Hello-World</div>
+                </div><div class="opportunity low">
+                    <span class="severity-badge low">LOW</span>
+                    <strong>modernization</strong> at README:4
+                    <p>Combine the steps and make them idempotent. Specify the initial branch to avoid master/main differences.</p>
+                    <p><strong>Current:</strong></p><div class="code-block">$ mkdir ~/Hello-World
+$ cd ~/Hello-World
+$ git init</div>
+                    <p><strong>Suggested:</strong></p><div class="code-block">mkdir -p ~/Hello-World && cd ~/Hello-World
+git init -b main</div>
+                </div><div class="opportunity low">
+                    <span class="severity-badge low">LOW</span>
+                    <strong>code-clarity</strong> at README:6
+                    <p>The file has no newline at end. End it with a single trailing newline.</p>
+                    <p><strong>Current:</strong></p><div class="code-block">$ touch README  (no EOL)</div>
+                    <p><strong>Suggested:</strong></p><div class="code-block">$ touch README
+</div>
+                </div>
+        </div>
+
+        <div class="footer">
+            <p>Generated by Multi-Agent Code Review System</p>
+        </div>
+    </div>
+</body>
+</html>
