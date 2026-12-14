@@ -1,5 +1,5 @@
 import { query } from '@anthropic-ai/claude-agent-sdk';
-import { ReviewReportSchema, ReviewReport } from './types/index.js';
+import { ReviewReportSchema, ReviewReportJSONSchema, ReviewReport } from './types/index.js';
 import { orchestratorPrompt } from './prompts/index.js';
 import { logger } from './utils/index.js';
 import mcpServersConfigs from './config/mcp.config.js';
@@ -47,6 +47,12 @@ export class Orchestrator {
           // Required for the SDK to load .claude/skills from the project
           settingSources: ['project'],
 
+          // Structured output: the final result event carries structured_output
+          outputFormat: {
+            type: 'json_schema',
+            schema: ReviewReportJSONSchema
+          },
+
           mcpServers: mcpServerConfigs,
 
           allowedTools: [
@@ -68,43 +74,27 @@ export class Orchestrator {
 
       logger.info('Processing Agent SDK result stream');
 
-      // Consume the async iterator and extract the final result
+      // Consume the async iterator and read structured_output from the result event
       let finalReport: unknown;
-      let lastError: Error | null = null;
+      let resultSubtype: string | undefined;
 
-      try {
-        for await (const event of result) {
-          logger.debug('Received event', { type: event.type, subtype: (event as any).subtype });
+      for await (const event of result) {
+        logger.debug('Received event', { type: event.type, subtype: (event as { subtype?: string }).subtype });
 
-          // Look for the successful result event
-          if (event.type === 'result') {
-            const resultEvent = event as any;
-            if (resultEvent.subtype === 'success') {
-              // Extract structured output or parsed result
-              finalReport = resultEvent.structured_output ??
-                           (resultEvent.result ? JSON.parse(resultEvent.result) : undefined);
-              logger.info('Successfully received final result from Agent SDK');
-            } else if (resultEvent.subtype === 'error') {
-              lastError = new Error(`Agent execution error: ${resultEvent.error || 'Unknown error'}`);
-              logger.error('Agent execution error', resultEvent.error);
-            }
+        if (event.type === 'result') {
+          resultSubtype = event.subtype;
+          if (event.subtype === 'success') {
+            finalReport = event.structured_output;
+            logger.info('Received result event from Agent SDK');
           }
-        }
-      } catch (streamError) {
-        logger.error('Error consuming result stream', streamError);
-        if (!lastError) {
-          lastError = streamError instanceof Error ? streamError : new Error(String(streamError));
         }
       }
 
-      // Validate the final report
-      if (!finalReport) {
-        logger.warn('No final report received from Agent SDK execution');
-        if (lastError) {
-          throw lastError;
-        }
-        // Create a default report as fallback
-        return this.createDefaultReport(owner, repo, prNumber, 'No analysis completed');
+      if (finalReport === undefined || finalReport === null) {
+        throw new Error(
+          `Agent SDK returned no structured output for ${owner}/${repo}#${prNumber} ` +
+          `(result subtype: ${resultSubtype ?? 'no result event received'})`
+        );
       }
 
       logger.debug('Validating final report against schema');
@@ -123,37 +113,6 @@ export class Orchestrator {
       logger.error('Orchestrator error', error);
       throw error;
     }
-  }
-
-  /**
-   * Create a default report when analysis fails
-   */
-  private createDefaultReport(owner: string, repo: string, prNumber: number, analysis: string): ReviewReport {
-    return {
-      owner,
-      repo,
-      pr_number: prNumber,
-      pr_title: `PR #${prNumber}`,
-      analyzed_at: new Date().toISOString(),
-      code_quality: {
-        overallScore: 50,
-        issues: [],
-        summary: 'Code quality analysis pending',
-      },
-      test_coverage: {
-        estimatedCoverage: 50,
-        coverage_summary: 'Test coverage analysis pending',
-        gaps: [],
-      },
-      refactoring: {
-        opportunities: [],
-        summary: 'Refactoring analysis pending',
-      },
-      overall_score: 50,
-      summary: analysis.substring(0, 500),
-
-      recommendation: 'comment',
-    };
   }
 }
 

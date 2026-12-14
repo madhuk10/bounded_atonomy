@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { zodToJsonSchema } from 'zod-to-json-schema';
 
 // Error handling
 export enum ErrorCodes {
@@ -100,6 +101,16 @@ export type TestCoverageResult = z.infer<typeof TestCoverageResultSchema>;
 export type RefactoringOpportunity = z.infer<typeof RefactoringOpportunitySchema>;
 export type RefactoringResult = z.infer<typeof RefactoringResultSchema>;
 export type ReviewReport = z.infer<typeof ReviewReportSchema>;
+
+/**
+ * JSON Schema for the full report, used with the SDK's `outputFormat` option.
+ * Same pattern as the subagent schemas in analysis-results.ts.
+ */
+export const ReviewReportJSONSchema: Record<string, unknown> =
+  (zodToJsonSchema as (s: unknown, options?: unknown) => unknown)(
+    ReviewReportSchema,
+    { $refStrategy: 'root' }
+  ) as Record<string, unknown>;
 
 // Rate Limiter Types
 export interface RateLimitConfig {
