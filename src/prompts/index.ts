@@ -1,7 +1,7 @@
 /**
  * Centralized prompt management
  *
- * TODO: Export all your prompts here
+ *: Export all your prompts here
  *
  * Example:
  * export { buildOrchestratorPrompt } from './orchestrator.prompt';

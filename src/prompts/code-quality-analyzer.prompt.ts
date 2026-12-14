@@ -44,6 +44,8 @@ INSTRUCTIONS:
 
 3. Invoke Claude Skills when available:
    - javascript-best-practices for JS/TS code
+   - security-analysis for security concerns
+   - Other relevant skills as appropriate
 
 4. Provide an overall quality score (0-100) based on:
    - Number and severity of issues found
