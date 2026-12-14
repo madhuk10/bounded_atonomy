@@ -42,10 +42,18 @@ export class Orchestrator {
           model: this.model,
           maxTurns: 20,
 
+          // Resolve .claude/ (skills, settings) relative to the project root
+          cwd: process.cwd(),
+          // Required for the SDK to load .claude/skills from the project
+          settingSources: ['project'],
+
           mcpServers: mcpServerConfigs,
 
           allowedTools: [
             'Task',
+            'Skill',
+            'Read',
+            'Grep',
             'mcp__github__*',
             'mcp__eslint__*'
           ],

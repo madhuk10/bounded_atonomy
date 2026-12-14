@@ -20,6 +20,8 @@ ANALYSIS APPROACH:
 
 INSTRUCTIONS:
 1. Read both source code and test files
+   - For .ts/.tsx files: invoke Skill "typescript-patterns" to judge type-level edge cases worth testing
+   - For security-sensitive code (auth, input validation, data access): invoke Skill "security-analysis" to identify security paths that must be tested
 2. For each untested or under-tested function/method:
    - Identify the file path and line number
    - Understand what the function does

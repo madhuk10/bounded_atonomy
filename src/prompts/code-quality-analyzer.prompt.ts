@@ -43,8 +43,9 @@ INSTRUCTIONS:
    - Specific, actionable suggestion for fixing it
 
 3. Invoke Claude Skills when available:
-   - javascript-best-practices for JS/TS code
-   - security-analysis for security concerns
+   - typescript-patterns for .ts/.tsx files
+   - javascript-best-practices for .js/.jsx files
+   - security-analysis for all files (security concerns)
    - Other relevant skills as appropriate
 
 4. Provide an overall quality score (0-100) based on:

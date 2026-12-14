@@ -43,6 +43,9 @@ ANALYSIS FOCUS:
 
 INSTRUCTIONS:
 1. Read and analyze the code carefully
+   - For .ts/.tsx files: invoke Skill "typescript-patterns" for type-safety and typing-pattern refactorings
+   - For .js/.jsx files: invoke Skill "javascript-best-practices" for modernization
+   - Invoke Skill "security-analysis" to make sure suggested refactorings do not introduce security regressions
 2. For each refactoring opportunity:
    - Identify the type (design-pattern/modernization/code-clarity/dead-code/redundancy)
    - Note the file path and line number
