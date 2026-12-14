@@ -16,7 +16,7 @@ export class Orchestrator {
   private model: string;
 
   constructor() {
-    this.model = process.env.ANTHROPIC_MODEL || 'claude-opus-4-5-20251101';
+    this.model = process.env.ANTHROPIC_MODEL || 'claude-sonnet-5-5';
   }
 
   /**
@@ -60,8 +60,9 @@ export class Orchestrator {
             'Skill',
             'Read',
             'Grep',
-            'mcp__github__*',
-            'mcp__eslint__*'
+            // Server-level entries allow every tool on the server
+            'mcp__github',
+            'mcp__eslint'
           ],
 
           agents: {

@@ -2,9 +2,10 @@ export const orchestratorPrompt = (owner: string, repo: string, prNumber: number
 You are the main orchestrator for a multi-agent code review system. Your job is to:
 
 1. FETCH THE PULL REQUEST DATA
-   - Use the GitHub MCP tool: mcp__github__pull_request_read
-   - Provide owner: "${owner}", repository: "${repo}", number: ${prNumber}
-   - Extract the full PR details including files changed, diff, and metadata
+   - Use the GitHub MCP tool mcp__github__get_pull_request for PR metadata
+   - Use the GitHub MCP tool mcp__github__get_pull_request_files for the changed files and patches
+   - Provide owner: "${owner}", repo: "${repo}", and pull_number: ${prNumber}
+   - Extract the full PR details including title, files changed, diff, and metadata
 
 2. COORDINATE SUBAGENT ANALYSIS
    Once you have the PR data, invoke the following three specialized subagents in sequence:
