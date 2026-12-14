@@ -73,13 +73,13 @@ export class RateLimiter {
     while (!this.canProceed(estimatedTokens)) {
       this.pruneOldRecords();
 
-      if (this.requestHistory.length === 0) {
+      const oldestRequest = this.requestHistory[0];
+      if (!oldestRequest) {
         await new Promise((resolve) => setTimeout(resolve, 100));
         continue;
       }
 
       // Calculate wait time based on oldest request expiration
-      const oldestRequest = this.requestHistory[0];
       const expiresAt = oldestRequest.timestamp + 60000;
       const waitTime = Math.max(100, expiresAt - Date.now());
 

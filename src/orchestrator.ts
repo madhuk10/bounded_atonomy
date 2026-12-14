@@ -133,6 +133,7 @@ export class Orchestrator {
       owner,
       repo,
       pr_number: prNumber,
+      pr_title: `PR #${prNumber}`,
       analyzed_at: new Date().toISOString(),
       code_quality: {
         overallScore: 50,
